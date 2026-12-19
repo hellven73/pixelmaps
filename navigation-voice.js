@@ -40,6 +40,7 @@ function initNavigationVoice(){
  $('dialog').addEventListener('close',()=>{if($('navVoiceSelect'))cancelNavigationVoice()});
 }
 function naturalInstruction(s){
+ if(s.instruction)return String(s.instruction);
  let road=String(s.name||s.ref||'').replace(/\b(St|Rd|Ave|Blvd|Hwy|Dr|Ln|Pde|Cres|Pl)\.?$/i,(m,a)=>({st:'Street',rd:'Road',ave:'Avenue',blvd:'Boulevard',hwy:'Highway',dr:'Drive',ln:'Lane',pde:'Parade',cres:'Crescent',pl:'Place'}[a.toLowerCase()]));
  const t=s.type||'continue',m=s.modifier||'',onto=road?' onto '+road:'';
  if(t==='arrive')return 'You have reached your stop';
