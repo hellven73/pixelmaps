@@ -1,5 +1,10 @@
 # PixelMaps
 
+## Map-first interface (v5)
+
+The primary navigation is Explore, Directions, Saved, and Tools. Search results have place details, favourites, and a direct directions action; directions have start/destination inputs, optional stops and mapped manoeuvres. The mobile panel has three height states (tap or drag the handle), a persistent navigation bar, and map controls positioned around the active panel. All ten original tools remain available in Tools. Search recents and saved places are stored locally alongside existing workspaces.
+
+
 A standalone, static, privacy-conscious mapping workspace for the Pixel ecosystem. No AI, server, API credentials, login or build command required.
 
 ## Run and deploy

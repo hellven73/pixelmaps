@@ -2,59 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101022">
-<meta name="description" content="PixelMaps — plan, customize, and explore journeys with ten map tools, no AI required.">
-<title>PixelMaps — Your world. Your route.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f8f8fc">
+<meta name="description" content="PixelMaps — explore places, get directions and plan your journey.">
+<title>PixelMaps — Explore your world</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles-v2.css">
+<link rel="stylesheet" href="map-ui-v5.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <div id="shell">
   <header class="topbar">
     <a class="brand" href="./" aria-label="PixelMaps home"><span class="brandmark"><span></span><span></span><span></span><span></span></span><span>Pixel<span class="accent">Maps</span></span></a>
-    <div class="top-crumb"><span class="slash">/</span><span id="workspaceName">My workspace</span><span class="chev">⌄</span></div>
+    <nav id="toolRail" class="rail" aria-label="Main navigation"></nav>
     <div class="top-actions">
-      <button id="newWorkspace" class="topbutton" title="New map workspace"><span>＋</span> <span class="desktop-only">New workspace</span></button>
-      <button id="shareTop" class="topbutton"><span>↗</span> <span class="desktop-only">Share route</span></button>
-      <button id="themeBtn" class="iconbutton" title="Toggle theme" aria-label="Toggle theme">☀</button>
+      <button id="workspaceButton" class="workspace-button" title="Open saved maps"><span data-icon="folder"></span><span id="workspaceName">My workspace</span><span data-icon="chevron"></span></button>
+      <button id="newWorkspace" class="topbutton" title="New workspace" aria-label="New workspace"><span data-icon="plus"></span></button>
+      <button id="shareTop" class="topbutton" title="Share route" aria-label="Share route"><span data-icon="share"></span></button>
+      <button id="themeBtn" class="iconbutton" title="Toggle appearance" aria-label="Toggle appearance"><span data-icon="moon"></span></button>
     </div>
   </header>
-  <main>
-    <nav id="toolRail" class="rail" aria-label="Map tools"></nav>
-    <aside id="panel" class="panel" aria-label="Active tool">
-      <div class="panel-head">
-        <div class="section-kicker" id="panelKicker">PLAN YOUR JOURNEY</div>
-        <div class="panel-heading"><h1 id="panelTitle">Route Studio</h1><button id="panelCollapse" class="small-icon" title="Collapse panel" aria-label="Collapse panel">‹</button></div>
-        <p id="panelDesc"></p>
-      </div>
-      <div id="panelContent" class="panel-content"></div>
-      <footer class="panel-foot"><div class="status-dot"></div><span id="statusText" role="status" aria-live="polite">Ready to explore</span></footer>
-    </aside>
+  <main data-sheet="peek">
     <section class="map-stage" aria-label="Interactive map">
       <div id="map"></div>
-      <div id="mapFallback" class="map-fallback" hidden><h2>Map engine unavailable</h2><p>Reconnect to the internet to load Leaflet and map tiles. Saved workspaces will still be here.</p><button onclick="location.reload()" class="primary">Retry</button></div>
+      <div id="mapFallback" class="map-fallback" hidden><h2>Map unavailable</h2><p>Reconnect to the internet to load the interactive map.</p><button onclick="location.reload()" class="primary">Retry</button></div>
       <div class="map-top">
         <div class="searchbox">
-          <span class="search-glyph">⌕</span><input id="placeSearch" placeholder="Search any place..." aria-label="Search for places" autocomplete="off"><button id="searchBtn" title="Search" aria-label="Search">↵</button>
+          <button id="searchBtn" class="search-icon" title="Search" aria-label="Search"><span data-icon="search"></span></button>
+          <input id="placeSearch" placeholder="Search for a place or address" aria-label="Search for places" autocomplete="off">
+          <button id="clearSearch" class="search-clear" aria-label="Clear search" title="Clear search" hidden><span data-icon="close"></span></button>
+          <button id="quickDirections" class="search-directions" title="Directions" aria-label="Directions"><span data-icon="directions"></span></button>
           <div id="searchResults" class="search-results" hidden></div>
         </div>
-        <div class="map-mode" id="mapTitle"><span class="live-dot"></span> Street map</div>
+        <div class="category-strip" id="categoryStrip" aria-label="Search by category">
+          <button data-category="restaurant"><span data-icon="food"></span> Restaurants</button>
+          <button data-category="cafe"><span data-icon="coffee"></span> Cafés</button>
+          <button data-category="park"><span data-icon="park"></span> Parks</button>
+          <button data-category="tourist attraction"><span data-icon="landmark"></span> Things to do</button>
+          <button data-category="supermarket"><span data-icon="shopping"></span> Shopping</button>
+        </div>
       </div>
       <div class="right-tools">
-        <button id="toggleMap" class="map-control" title="Cycle map theme" aria-label="Change map theme">▱</button>
-        <button id="locateBtn" class="map-control" title="Show my location" aria-label="Show my location">◎</button>
-        <button id="fitBtn" class="map-control" title="Fit route" aria-label="Fit route to screen">⌗</button>
-        <div class="zoom-stack"><button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+        <button id="toggleMap" class="map-control layers-control" title="Map style and layers" aria-label="Map style and layers"><span class="layer-art"><i></i><i></i><i></i></span><span>Layers</span></button>
+        <div class="map-controls-group">
+          <button id="locateBtn" class="map-control" title="Show my location" aria-label="Show my location"><span data-icon="locate"></span></button>
+          <button id="fitBtn" class="map-control" title="Fit route" aria-label="Fit route to screen"><span data-icon="focus"></span></button>
+        </div>
+        <div class="map-controls-group zoom-stack">
+          <button id="zoomIn" class="map-control" aria-label="Zoom in"><span data-icon="plus"></span></button>
+          <button id="zoomOut" class="map-control" aria-label="Zoom out"><span data-icon="minus"></span></button>
+        </div>
       </div>
-      <div id="mapHint" class="map-hint"><span class="hint-icon">✧</span><span>Click the map to add a waypoint</span><button id="hideHint" aria-label="Dismiss hint">×</button></div>
-      <div id="routeSummary" class="route-summary" hidden></div>
-      <div id="coordReadout" class="coordinate-readout">SYDNEY · NSW, AUSTRALIA</div>
-      <button id="mobilePanel" class="mobile-panel" aria-label="Toggle tool panel">☰ Tools</button>
+      <div id="mapHint" class="map-hint" hidden><span class="hint-icon" data-icon="pin"></span><span>Click the map to add a waypoint</span><button id="hideHint" aria-label="Dismiss hint"><span data-icon="close"></span></button></div>
+      <button id="routeSummary" class="route-summary" hidden aria-label="Open route directions"></button>
+      <div class="map-caption"><span id="mapTitle">Street map</span><span class="caption-divider"></span><span id="coordReadout">Sydney</span></div>
+      <button id="mobilePanel" class="mobile-panel" aria-label="Show panel"><span data-icon="chevron-up"></span><span id="showPanelLabel">Show panel</span></button>
     </section>
+    <aside id="panel" class="panel" aria-label="Active map panel">
+      <button id="sheetHandle" class="sheet-handle" type="button" aria-label="Resize map panel"><i></i></button>
+      <div class="panel-head">
+        <div class="panel-heading"><div class="panel-title-row"><button id="panelBack" class="small-icon" aria-label="Back to Explore" title="Back" hidden><span data-icon="back"></span></button><h1 id="panelTitle">Explore</h1></div><div class="panel-actions"><button id="panelExpand" class="small-icon sheet-expand" title="Expand panel" aria-label="Expand panel"><span data-icon="expand"></span></button><button id="panelCollapse" class="small-icon" title="Minimise panel" aria-label="Minimise panel"><span data-icon="chevron-down"></span></button></div></div>
+        <p id="panelDesc"></p>
+        <span id="panelKicker" hidden></span>
+      </div>
+      <div id="panelContent" class="panel-content"></div>
+      <footer class="panel-foot"><span class="status-dot"></span><span id="statusText" role="status" aria-live="polite">Ready to explore</span></footer>
+    </aside>
   </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
