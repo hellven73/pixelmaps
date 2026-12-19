@@ -1,2 +1,34 @@
-# pixelmaps
-PixelMaps — a local-first mapping workspace with ten navigation and exploration tools.
+# PixelMaps
+
+A standalone, static, privacy-conscious mapping workspace for the Pixel ecosystem. No AI, server, API credentials, login or build command required.
+
+## Run and deploy
+
+Open `index.html` through a local HTTP server (e.g. `python3 -m http.server 8000` inside this folder), or place all files in the root of a GitHub Pages repository. In GitHub Settings → Pages, choose "Deploy from a branch", then the `main` branch and root folder. HTTPS is needed for the browser's geolocation access and recommended for clipboard access. Set a custom domain in Pages and configure DNS only if you own the domain.
+
+## Ten tools
+
+- **Route Studio:** Map click/search, drag and reorder waypoints, undo/redo, clear, loop generation, walking/cycling/driving routes, route alternatives, GPX/KML export, GPX/KML/GeoJSON import. Imported tracks initially use a speed-based estimate until recalculated.
+- **Route DNA:** Compare alternatives against adjustable preferences using network travel time, proximity to OSM greenery/water/path types, and sampled elevation where available. Crowd levels have no provider; the crowd control is disabled. Ranking does not directly modify the routing graph.
+- **PixelLens:** On-demand community-mapped layers, including parks, water, toilets, fountains, picnic areas, street lighting, explicitly tagged wheelchair access, historic places, food and viewpoints. Layer coverage is incomplete; a lack of results doesn't establish absence.
+- **TimeReach:** Sample candidate destinations around up to three origins and request network-duration matrices. Interpolate approximate reach boundaries with visible overlap; not exact routing isochrones. 
+- **Route Cinema:** Local route-follow camera playback at adjustable speed/zoom and route sharing. No video export.
+- **Journey Replay:** Opt-in GPS tracking while the page is open, local recordings, map playback, GPX export and deletion. Location permissions are required, and background tracking is not guaranteed.
+- **Detour Mode:** Find mapped places near a route, then calculate up to three candidate detours to compare extra travel time.
+- **Map Workspaces:** Local storage, switch, rename, duplicate, remove, overlay another workspace's route, backup and import. Backups intentionally exclude GPS recordings.
+- **Day Planner:** Editable stop durations, start time, calculated stop arrival and finish times, itinerary export.
+- **Route Inspector:** Route distance/time, sampled public elevation data, approximate proximity to mapped landscapes/path types, nearby facilities.
+
+## Services and limitations
+
+Leaflet 1.9.4 (CDN), OpenStreetMap standard tiles, Photon search, FOSSGIS OSRM routing, Overpass API, and Open-Meteo Elevation API. These public services need internet and may throttle, fail, or change their usage terms. The map loads tiles on demand; no bulk downloading. Routing calls are spaced by at least 1.05 seconds. Overpass queries are explicitly triggered and bounded by area and output count. Before scaling to public production traffic, arrange suitable providers or self-host the services and review their policies. Attribution is shown on the map.
+
+- OpenStreetMap tile policy: https://operations.osmfoundation.org/policies/tiles/
+- Routing usage policy: https://routing.openstreetmap.de/about.html
+- Photon: https://photon.komoot.io/
+- Overpass: https://wiki.openstreetmap.org/wiki/Overpass_API
+- Elevation: https://open-meteo.com/en/docs/elevation-api
+- Routes are estimates and may not reflect current closures, route suitability, or conditions.
+- Satellite imagery, public transport, true offline mapping, live traffic, cloud account synchronization, exact network isochrones and direct preference-aware graph routing are not implemented. 
+- Location recordings remain in local browser storage, but a route or search request sends relevant coordinates to the public data provider. A shared link contains waypoint coordinates; do not share sensitive locations.
+- The app cannot authenticate with PixelID until an integration and consent flow are separately configured.
