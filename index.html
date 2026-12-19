@@ -8,15 +8,17 @@
 <title>PixelMaps — Explore your world</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="map-ui-v5.css">
+<link rel="stylesheet" href="map-ui-v5.css"><link rel="stylesheet" href="map-ui-v6.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body>
+<a class="skip-link" href="#placeSearch">Skip to search</a><a class="skip-link second" href="#panelTitle">Skip to map details</a>
 <div id="shell">
   <header class="topbar">
-    <a class="brand" href="./" aria-label="PixelMaps home"><span class="brandmark"><span></span><span></span><span></span><span></span></span><span>Pixel<span class="accent">Maps</span></span></a>
+    <a class="brand" href="./" aria-label="PixelMaps home"><span class="brandmark"><span></span><span></span><span></span><span></span></span><span class="brand-word">Pixel<span class="accent">Maps</span></span></a>
     <nav id="toolRail" class="rail" aria-label="Main navigation"></nav>
+    <button id="settingsBtn" class="settings-button" aria-label="Settings and accessibility"><span data-icon="sliders"></span><span>Settings</span></button>
     <div class="top-actions">
       <button id="workspaceButton" class="workspace-button" title="Open saved maps"><span data-icon="folder"></span><span id="workspaceName">My workspace</span><span data-icon="chevron"></span></button>
       <button id="newWorkspace" class="topbutton" title="New workspace" aria-label="New workspace"><span data-icon="plus"></span></button>
@@ -26,15 +28,15 @@
   </header>
   <main data-sheet="peek">
     <section class="map-stage" aria-label="Interactive map">
-      <div id="map"></div>
+      <div id="map" aria-label="Map. Use arrow keys to pan, plus and minus to zoom."></div>
       <div id="mapFallback" class="map-fallback" hidden><h2>Map unavailable</h2><p>Reconnect to the internet to load the interactive map.</p><button onclick="location.reload()" class="primary">Retry</button></div>
       <div class="map-top">
         <div class="searchbox">
           <button id="searchBtn" class="search-icon" title="Search" aria-label="Search"><span data-icon="search"></span></button>
-          <input id="placeSearch" placeholder="Search for a place or address" aria-label="Search for places" autocomplete="off">
+          <input id="placeSearch" placeholder="Search for a place or address" aria-label="Search for places" aria-controls="searchResults" aria-describedby="searchHelp" autocomplete="off">
           <button id="clearSearch" class="search-clear" aria-label="Clear search" title="Clear search" hidden><span data-icon="close"></span></button>
           <button id="quickDirections" class="search-directions" title="Directions" aria-label="Directions"><span data-icon="directions"></span></button>
-          <div id="searchResults" class="search-results" hidden></div>
+          <span id="searchHelp" class="sr-only">Enter a place, address or latitude and longitude. Press Enter for all results, or down arrow to choose a suggestion.</span><div id="searchResults" class="search-results" role="region" aria-label="Search suggestions" hidden></div>
         </div>
         <div class="category-strip" id="categoryStrip" aria-label="Search by category">
           <button data-category="restaurant"><span data-icon="food"></span> Restaurants</button>
@@ -42,14 +44,18 @@
           <button data-category="park"><span data-icon="park"></span> Parks</button>
           <button data-category="tourist attraction"><span data-icon="landmark"></span> Things to do</button>
           <button data-category="supermarket"><span data-icon="shopping"></span> Shopping</button>
+          <button data-category="train station"><span data-icon="train"></span> Stations</button>
+          <button data-category="public toilet"><span data-icon="pin"></span> Toilets</button>
         </div>
       </div>
+      <button id="searchArea" class="search-area" hidden><span data-icon="search"></span> Search this area</button>
       <div class="right-tools">
         <button id="toggleMap" class="map-control layers-control" title="Map style and layers" aria-label="Map style and layers"><span class="layer-art"><i></i><i></i><i></i></span><span>Layers</span></button>
         <div class="map-controls-group">
           <button id="locateBtn" class="map-control" title="Show my location" aria-label="Show my location"><span data-icon="locate"></span></button>
           <button id="fitBtn" class="map-control" title="Fit route" aria-label="Fit route to screen"><span data-icon="focus"></span></button>
         </div>
+        <button id="measureBtn" class="map-control measure-control" aria-label="Measure distance" title="Measure distance"><span data-icon="ruler"></span></button>
         <div class="map-controls-group zoom-stack">
           <button id="zoomIn" class="map-control" aria-label="Zoom in"><span data-icon="plus"></span></button>
           <button id="zoomOut" class="map-control" aria-label="Zoom out"><span data-icon="minus"></span></button>
@@ -58,12 +64,12 @@
       <div id="mapHint" class="map-hint" hidden><span class="hint-icon" data-icon="pin"></span><span>Click the map to add a waypoint</span><button id="hideHint" aria-label="Dismiss hint"><span data-icon="close"></span></button></div>
       <button id="routeSummary" class="route-summary" hidden aria-label="Open route directions"></button>
       <div class="map-caption"><span id="mapTitle">Street map</span><span class="caption-divider"></span><span id="coordReadout">Sydney</span></div>
-      <button id="mobilePanel" class="mobile-panel" aria-label="Show panel"><span data-icon="chevron-up"></span><span id="showPanelLabel">Show panel</span></button>
+      <button id="mobilePanel" class="mobile-panel" aria-label="Show panel" aria-controls="panel"><span data-icon="chevron-up"></span><span id="showPanelLabel">Show panel</span></button>
     </section>
     <aside id="panel" class="panel" aria-label="Active map panel">
       <button id="sheetHandle" class="sheet-handle" type="button" aria-label="Resize map panel"><i></i></button>
       <div class="panel-head">
-        <div class="panel-heading"><div class="panel-title-row"><button id="panelBack" class="small-icon" aria-label="Back to Explore" title="Back" hidden><span data-icon="back"></span></button><h1 id="panelTitle">Explore</h1></div><div class="panel-actions"><button id="panelExpand" class="small-icon sheet-expand" title="Expand panel" aria-label="Expand panel"><span data-icon="expand"></span></button><button id="panelCollapse" class="small-icon" title="Minimise panel" aria-label="Minimise panel"><span data-icon="chevron-down"></span></button></div></div>
+        <div class="panel-heading"><div class="panel-title-row"><button id="panelBack" class="small-icon" aria-label="Back to Explore" title="Back" hidden><span data-icon="back"></span></button><h1 id="panelTitle" tabindex="-1">Explore</h1></div><div class="panel-actions"><button id="panelExpand" class="small-icon sheet-expand" title="Expand panel" aria-label="Expand panel"><span data-icon="expand"></span></button><button id="panelCollapse" class="small-icon" title="Minimise panel" aria-label="Minimise panel" aria-controls="panelContent" aria-expanded="true"><span data-icon="chevron-down"></span></button></div></div>
         <p id="panelDesc"></p>
         <span id="panelKicker" hidden></span>
       </div>
@@ -72,7 +78,8 @@
     </aside>
   </main>
 </div>
+<div id="searchAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<dialog id="dialog"><div id="dialogBody"></div><div class="dialog-actions"><button id="dialogClose" class="secondary">Close</button></div></dialog>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBody"></div><div class="dialog-actions"><button id="dialogClose" class="secondary">Close</button></div></dialog>
 </body>
 </html>

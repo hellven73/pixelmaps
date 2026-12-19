@@ -1,5 +1,9 @@
 # PixelMaps
 
+## v6: easier navigation and accessibility
+
+A map-first desktop rail and docked details panel, expanded phone touch targets, keyboard search suggestion navigation, focus indicators, skip links, accessible live status updates, and local accessibility preferences (contrast, text size, motion). New functions: satellite imagery (Esri World Imagery, provider-dependent), area and nearby category searches using Photon, direct coordinate search, reverse lookup, explicitly shareable pins, straight-line measurement, and automatic route recalculation with travel mode or stop changes. Maps and results may be incomplete and external services may be rate limited; no live traffic, Street View, reviews, or scheduled public transit data is supplied.
+
 ## Map-first interface (v5)
 
 The primary navigation is Explore, Directions, Saved, and Tools. Search results have place details, favourites, and a direct directions action; directions have start/destination inputs, optional stops and mapped manoeuvres. The mobile panel has three height states (tap or drag the handle), a persistent navigation bar, and map controls positioned around the active panel. All ten original tools remain available in Tools. Search recents and saved places are stored locally alongside existing workspaces.
