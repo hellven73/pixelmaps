@@ -51,9 +51,27 @@ function decodeTransitPolyline(encoded,precision=6){
 }
 function transitGeometry(leg){
  const g=leg.legGeometry;if(!g)return [];
- if(typeof g.points==='string')return decodeTransitPolyline(g.points,Number.isInteger(g.precision)&&g.precision>=5&&g.precision<=7?g.precision:6);
- if(g.type==='LineString'&&Array.isArray(g.coordinates))return g.coordinates.filter(p=>valid({lat:p[1],lng:p[0]})).map(([lng,lat])=>[lat,lng]);
- return [];
+ let coords=[];
+ if(typeof g.points==='string')coords=decodeTransitPolyline(g.points,Number.isInteger(g.precision)&&g.precision>=5&&g.precision<=7?g.precision:6);
+ else if(g.type==='LineString'&&Array.isArray(g.coordinates))coords=g.coordinates.filter(p=>Array.isArray(p)&&valid({lat:p[1],lng:p[0]})).map(([lng,lat])=>[lat,lng]);
+ if(coords.length<2)return [];
+ const point=p=>p&&typeof p.lat==='number'&&typeof (p.lon??p.lng)==='number'?{lat:p.lat,lng:p.lon??p.lng}:null,from=point(leg.from),to=point(leg.to);
+ if(!valid(from)||!valid(to))return coords;
+ const pp=coords.map(([lat,lng])=>({lat,lng})),cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum.at(-1)+hav(pp[i-1],pp[i]));
+ // Some GTFS shapes include portions before boarding or after alighting. Clip to
+ // the closest valid pair, including loops and reversed shapes, never draw a fabricated connector.
+ const near=p=>pp.map((v,i)=>({i,d:hav(v,p)})).sort((a,b)=>a.d-b.d).slice(0,24).filter(x=>x.d<300);
+ const starts=near(from),ends=near(to),direct=hav(from,to),duration=Number(leg.duration)||0,walk=transitIsWalk(leg.mode);
+ const maxLen=Math.max(direct*2+1200,duration*(walk?4:75)+900);
+ let best=null;
+ for(const a of starts)for(const b of ends){if(a.i===b.i)continue;const length=Math.abs(cum[b.i]-cum[a.i]);if(length>maxLen||length<direct*.70)continue;
+ const score=(a.d+b.d)*3+length*.2;if(!best||score<best.score)best={a:a.i,b:b.i,score}}
+ if(!best)return [];
+ let segment=best.a<best.b?coords.slice(best.a,best.b+1):coords.slice(best.b,best.a+1).reverse();
+ // Very large artificial jumps are a known sign of invalid transit shape data.
+ const maxJump=walk?Math.max(1000,direct+200):Math.max(3000,duration*60);
+ if(segment.some((p,i)=>i&&hav({lat:segment[i-1][0],lng:segment[i-1][1]},{lat:p[0],lng:p[1]})>maxJump))return [];
+ return segment
 }
 function transitPointName(p,fallback){const name=String(p?.name||'');return !name||['START','END'].includes(name)?fallback:name}
 function normalizeTransit(it,points){
@@ -61,12 +79,12 @@ function normalizeTransit(it,points){
  const legs=it.legs.map((l,i)=>{
   const startTime=l.startTime||l.from?.departure,endTime=l.endTime||l.to?.arrival,coords=transitGeometry(l);
   const seconds=Number(l.duration),fallbackSeconds=(+new Date(endTime)-+new Date(startTime))/1000;
-  return {mode:String(l.mode||''),route:String(l.displayName||l.routeShortName||l.routeLongName||''),headsign:String(l.headsign||''),from:transitPointName(l.from,i===0?points[0].name:'Boarding stop'),to:transitPointName(l.to,i===it.legs.length-1?points[1].name:'Alighting stop'),platform:String(l.from?.track||l.from?.platformCode||''),startTime,endTime,duration:Number.isFinite(seconds)&&seconds>=0?seconds:Math.max(0,Number.isFinite(fallbackSeconds)?fallbackSeconds:0),distance:l.distance!=null&&Number.isFinite(+l.distance)&&+l.distance>=0?+l.distance:coords.reduce((sum,p,i)=>i?sum+hav({lat:coords[i-1][0],lng:coords[i-1][1]},{lat:p[0],lng:p[1]}):sum,0),coords,realTime:l.realTime===true,stops:(l.intermediateStops||[]).map(p=>({name:String(p.name||'Stop'),time:p.departure||p.arrival})),agency:String(l.agencyName||'')};
+  return {mode:String(l.mode||''),fromPoint:valid({lat:l.from?.lat,lng:l.from?.lon??l.from?.lng})?{lat:Number(l.from.lat),lng:Number(l.from.lon??l.from.lng)}:null,toPoint:valid({lat:l.to?.lat,lng:l.to?.lon??l.to?.lng})?{lat:Number(l.to.lat),lng:Number(l.to.lon??l.to.lng)}:null,route:String(l.displayName||l.routeShortName||l.routeLongName||''),headsign:String(l.headsign||''),from:transitPointName(l.from,i===0?points[0].name:'Boarding stop'),to:transitPointName(l.to,i===it.legs.length-1?points[1].name:'Alighting stop'),platform:String(l.from?.track||l.from?.platformCode||''),startTime,endTime,duration:Number.isFinite(seconds)&&seconds>=0?seconds:Math.max(0,Number.isFinite(fallbackSeconds)?fallbackSeconds:0),distance:l.distance!=null&&Number.isFinite(+l.distance)&&+l.distance>=0?+l.distance:coords.reduce((sum,p,i)=>i?sum+hav({lat:coords[i-1][0],lng:coords[i-1][1]},{lat:p[0],lng:p[1]}):sum,0),coords,realTime:l.realTime===true,stops:(l.intermediateStops||[]).map(p=>({name:String(p.name||'Stop'),time:p.departure||p.arrival})),agency:String(l.agencyName||'')};
  });
  if(!legs.some(l=>!transitIsWalk(l.mode)&&l.mode)||legs.some(l=>l.mode==='AIRPLANE'))return null;
  const duration=Number(it.duration),fallbackDuration=(+new Date(it.endTime)-+new Date(it.startTime))/1000;
  if(fallbackDuration<0)return null;
- const coords=legs.flatMap(l=>l.coords),distance=legs.reduce((sum,l)=>sum+l.distance,0);
+ const coords=legs.flatMap(l=>l.coords.length>=2?l.coords:[l.fromPoint,l.toPoint].filter(Boolean).map(p=>[p.lat,p.lng])),distance=legs.reduce((sum,l)=>sum+l.distance,0);
  return {transit:true,calculatedAt:Date.now(),coords,transitLegs:legs,partialGeometry:legs.some(l=>l.coords.length<2),distance,duration:Number.isFinite(duration)&&duration>=0?duration:fallbackDuration,startTime:it.startTime,endTime:it.endTime,transfers:Number.isInteger(it.transfers)&&it.transfers>=0?it.transfers:Math.max(0,legs.filter(l=>!transitIsWalk(l.mode)).length-1),walkDistance:legs.filter(l=>transitIsWalk(l.mode)).reduce((sum,l)=>sum+l.distance,0),legs:[]};
 }
 let lastTransitRequest=0;
@@ -128,10 +146,17 @@ async function requestTollRoute(points,alternatives=true){
  if(cached&&Date.now()-cached.at<120000)return structuredClone(cached.routes);
  if(Date.now()-valhallaLast<2000)throw Error('Wait a moment before requesting another toll-free route.');
  valhallaLast=Date.now();
- const query=new URLSearchParams({json:key});
- let data;try{data=await getJSON('https://valhalla1.openstreetmap.de/route?'+query,{headers:{'X-Client-Id':'hellven73.github.io/pixelmaps'}})}catch{throw Error('The toll-avoidance router is unavailable. You can try the alternative toll-avoidance planner.')}
- const routes=[data.trip,...(data.alternates||[]).map(v=>v.trip)].map(normalizeTollRoute).filter(Boolean);
- if(!routes.length)throw Error('No verified route without mapped toll segments was returned.');
+ const fetchRoutes=async body=>{const query=new URLSearchParams({json:JSON.stringify(body)});return getJSON('https://valhalla1.openstreetmap.de/route?'+query,{headers:{'X-Client-Id':'hellven73.github.io/pixelmaps'},allowHttpError:true})};
+ let data;try{data=await fetchRoutes(payload)}catch{throw Error('The toll-avoidance router is unavailable. You can try the alternative toll-avoidance planner.')}
+ let routes=[data.trip,...(data.alternates||[]).map(v=>v.trip)].map(normalizeTollRoute).filter(Boolean);
+ if(!routes.length&&(data.error_code===442||data.trip)){
+  // A strict exclusion sometimes rejects a reachable endpoint. Retry the strong
+  // toll-avoidance preference, but still require explicit confirmation of no toll segments.
+  const delay=Math.max(0,2050-(Date.now()-valhallaLast));if(delay)await new Promise(resolve=>setTimeout(resolve,delay));valhallaLast=Date.now();
+  const relaxed={...payload,costing_options:{auto:{use_tolls:0}}};
+  try{data=await fetchRoutes(relaxed);routes=[data.trip,...(data.alternates||[]).map(v=>v.trip)].map(normalizeTollRoute).filter(Boolean)}catch{throw Error('The toll-avoidance service did not return a route.')}
+ }
+ if(!routes.length)throw Error('No route without mapped toll segments was returned. Try another accessible start or destination.');
  valhallaCache.set(key,{at:Date.now(),routes});if(valhallaCache.size>15)valhallaCache.delete(valhallaCache.keys().next().value);
  return structuredClone(routes)
 }
