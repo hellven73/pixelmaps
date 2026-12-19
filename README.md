@@ -21,12 +21,12 @@ Open `index.html` through a local HTTP server (e.g. `python3 -m http.server 8000
 
 ## Services and limitations
 
-Leaflet 1.9.4 (CDN), OpenStreetMap standard tiles, Photon search, FOSSGIS OSRM routing, Overpass API, and Open-Meteo Elevation API. These public services need internet and may throttle, fail, or change their usage terms. The map loads tiles on demand; no bulk downloading. Routing calls are spaced by at least 1.05 seconds. Overpass queries are explicitly triggered and bounded by area and output count. Before scaling to public production traffic, arrange suitable providers or self-host the services and review their policies. Attribution is shown on the map.
+Leaflet 1.9.4 (CDN), OpenStreetMap standard tiles, Photon search, FOSSGIS OSRM routing, Overpass (Private.coffee with FOSSGIS fallback), and Open-Meteo Elevation API. These public services need internet and may throttle, fail, or change their usage terms. The map loads tiles on demand; no bulk downloading. Routing calls are spaced by at least 1.05 seconds. Overpass queries are explicitly triggered and bounded by area and output count. Before scaling to public production traffic, arrange suitable providers or self-host the services and review their policies. Attribution is shown on the map.
 
 - OpenStreetMap tile policy: https://operations.osmfoundation.org/policies/tiles/
 - Routing usage policy: https://routing.openstreetmap.de/about.html
 - Photon: https://photon.komoot.io/
-- Overpass: https://wiki.openstreetmap.org/wiki/Overpass_API
+- Overpass: https://overpass.private.coffee/ and https://wiki.openstreetmap.org/wiki/Overpass_API
 - Elevation: https://open-meteo.com/en/docs/elevation-api
 - Routes are estimates and may not reflect current closures, route suitability, or conditions.
 - Satellite imagery, public transport, true offline mapping, live traffic, cloud account synchronization, exact network isochrones and direct preference-aware graph routing are not implemented. 

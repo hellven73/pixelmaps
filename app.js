@@ -201,7 +201,9 @@ async function queryLayers(keys,b){
  if(!bboxOkay(b))throw new Error('Area is too large. Zoom in or use a shorter route (under about 20 km across).');
  let parts=keys.flatMap(k=>layerDefs[k].query.split(';').filter(Boolean).map(s=>s+'('+bboxString(b)+');'));
  let query='[out:json][timeout:20];('+parts.join('')+');out geom 2000;';
- let json=await getJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));
+ let url='?data='+encodeURIComponent(query),json;
+ try{json=await getJSON('https://overpass.private.coffee/api/interpreter'+url)}
+ catch(e){if(/HTTP (403|429)/.test(e.message))throw e;json=await getJSON('https://overpass-api.de/api/interpreter'+url)}
  if(!Array.isArray(json.elements))throw new Error('No map data response');
  if(json.remark)throw new Error('Map provider returned an incomplete or timed-out result');
  const out=Object.fromEntries(keys.map(k=>[k,[]]));
