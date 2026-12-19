@@ -25,11 +25,13 @@
  function sync(){
   const phone=mobile(),focus=document.activeElement;
   const searching=phone&&(focus===$('placeSearch')||focus===$('searchDone')||!!focus?.closest('#searchResults'));
-  const routeEdit=phone&&!!(focus?.matches('[data-route-input]')||focus?.closest('#routeSuggestions')||focus===$('panelDone'));
-  const panelEdit=phone&&!routeEdit&&content.contains(focus)&&editable(focus);
+  const wasRoute=main.classList.contains('editing-route');
+  const routeEdit=phone&&!!(focus?.matches('[data-route-input]')||focus?.closest('#routeSuggestions')||(wasRoute&&(focus===$('panelDone')||focus?.closest('.route-field,.route-field-actions'))));
+  const panelEdit=phone&&!routeEdit&&(content.contains(focus)&&editable(focus)||(main.classList.contains('editing-panel')&&focus===$('panelDone')));
   const edit=searching||routeEdit||panelEdit;
   main.classList.toggle('editing-search',searching);main.classList.toggle('editing-route',routeEdit);main.classList.toggle('editing-panel',panelEdit);
   document.body.classList.toggle('mobile-editing',edit);
+  if(routeEdit){content.querySelectorAll('.route-field').forEach(row=>row.classList.toggle('editing-stop',Number(row.querySelector('[data-route-input]')?.dataset.routeInput)===routeTarget));if(!wasRoute)content.scrollTop=0}
   const collapsed=main.classList.contains('collapsed'),peek=phone&&main.dataset.sheet==='peek'&&!routeEdit&&!panelEdit&&!drag;
   panel.inert=collapsed&&!drag||searching;
   content.inert=peek;

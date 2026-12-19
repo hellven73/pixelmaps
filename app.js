@@ -413,7 +413,7 @@ $('panelContent').addEventListener('click',async e=>{
  if(d.quickCategory){searchCategory(d.quickCategory);return}
  if(d.placeSource){let list=d.placeSource==='recent'?store.recent.slice(0,5):d.placeSource==='saved'?store.places:resultsForPanel;let p=list[+d.placeIndex];if(p){openPlace(p);$('panelTitle').focus({preventScroll:true})}return}
  if(d.routeResult!==undefined){let p=routeSearchCache[+d.routeResult];if(p&&routeTarget!==null)setRouteStop(routeTarget,p,p.name);$('panelTitle').focus({preventScroll:true});return}
- if(d.pickStop!==undefined){routeTarget=Number(d.pickStop);clickMode='force';hint('Tap the map to choose this stop');if(isMobile())setSheet('peek');toast('Tap the map to choose this stop');return}
+ if(d.pickStop!==undefined){document.activeElement?.blur();window.PixelMotion?.sync();routeTarget=Number(d.pickStop);clickMode='force';hint('Tap the map to choose this stop');if(isMobile())setSheet('peek');toast('Tap the map to choose this stop');return}
  if(d.clearStop!==undefined){clearStop(Number(d.clearStop));return}
  if(d.profile){changeProfile(d.profile);return}
  if(d.center!==undefined){let p=w.points[+d.center];if(p)map?.setView(p,17);return}

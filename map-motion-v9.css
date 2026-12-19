@@ -151,3 +151,15 @@ button:active:not(:disabled){transform:scale(.97)}
  main.editing-search .search-directions{display:none}
  main.editing-search .search-done,main.editing-route .panel-done,main.editing-panel .panel-done{display:grid;place-items:center;min-height:44px;min-width:48px;flex:none;background:none;color:var(--accent);border:0;padding:0 6px;font-size:13px;font-weight:750;border-radius:9px}
 }
+@media(max-width:760px){
+ /* A single active stop and its suggestions, not an entire route editor above the keyboard. */
+ main.editing-route .panel-content > :not(.route-form){display:none!important}
+ main.editing-route .route-field:not(.editing-stop),main.editing-route .swap-button{display:none!important}
+ main.editing-route .route-field{gap:7px}
+ main.editing-route .route-field:not(:last-child):before{display:none}
+ main.editing-route .route-field input{font-size:16px}
+ main.editing-route .route-field-actions [data-action=new-stop]{display:none}
+ main.editing-route .route-suggestions{max-height:none;overflow:visible}
+ main.editing-route .route-form:has(#routeSuggestions:not([hidden])) .route-field-actions{display:none}
+ main.editing-route .route-form{gap:8px}
+}
