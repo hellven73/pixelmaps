@@ -1,6 +1,6 @@
 /* Offline app shell only — never prefetch or persist third-party map tiles or GPS requests. */
-const VERSION='pixelmaps-shell-v9';
-const FILES=['./','./index.html','./map-ui-v5.css','./map-ui-v6.css','./map-ui-v7.css','./map-ui-v8.css?v=81','./navigation-voice.js?v=81','./guide-city.js?v=81','./pixel-plus.js?v=81','./app.js?v=9','./map-motion-v9.css?v=9','./map-motion.js?v=9','./icon.svg','./manifest.webmanifest'];
+const VERSION='pixelmaps-shell-v91';
+const FILES=['./','./index.html','./map-ui-v5.css','./map-ui-v6.css','./map-ui-v7.css','./map-ui-v8.css?v=81','./navigation-voice.js?v=81','./guide-city.js?v=81','./pixel-plus.js?v=81','./app.js?v=9','./map-motion-v9.css?v=91','./map-motion.js?v=9','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pixelmaps-shell-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;

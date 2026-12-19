@@ -4,7 +4,8 @@
   --ease-out:cubic-bezier(.22,.8,.28,1);
   --motion-time:280ms;
   --safe-top:env(safe-area-inset-top,0px);
-  --panel-w:clamp(320px,29vw,420px);
+  --default-panel-width:clamp(320px,29vw,420px);
+  --panel-w:var(--default-panel-width);
 }
 html,body{width:100%;height:100%;overflow:hidden}
 body{min-width:0}
@@ -31,7 +32,7 @@ button:active:not(:disabled){transform:scale(.97)}
  #shell{height:var(--app-h)}
  .topbar{width:76px;padding:12px 7px;gap:12px;overflow-y:auto;scrollbar-width:none}
  .rail{gap:4px}.rail button{min-height:62px}
- main{--open-width:var(--sidebar-width,var(--panel-w));--panel-w:var(--open-width)}
+ main{--open-width:var(--sidebar-width,var(--default-panel-width));--panel-w:var(--open-width)}
  .panel{width:var(--open-width);transition:transform var(--motion-time) var(--ease-out),opacity var(--motion-time) var(--ease-out),visibility var(--motion-time);box-shadow:3px 0 16px #13253b12}
  .panel-head{padding:16px 18px 12px}
  .panel-content{gap:16px;padding:18px 18px 24px}
