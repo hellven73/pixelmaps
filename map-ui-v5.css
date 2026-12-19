@@ -45,7 +45,7 @@ h1,h2,h3,p{margin:0}
 main{position:relative;flex:1;min-width:0;min-height:0;isolation:isolate;overflow:hidden}
 .map-stage{position:absolute;inset:0;background:#dce9e8;overflow:hidden}
 #map{position:absolute;inset:0;z-index:1;background:#dce8e5}
-.map-stage .leaflet-tile-pane img{filter:saturate(.78) contrast(.97) brightness(1.025)}
+.map-stage .leaflet-tile-pane img{filter:none}
 .map-dark .leaflet-tile-pane img{filter:invert(.88) hue-rotate(180deg) saturate(.7) brightness(.84)}
 .map-muted .leaflet-tile-pane img{filter:saturate(.24) contrast(.92) brightness(1.065)}
 .map-dark #map{background:#26303f}
@@ -375,38 +375,12 @@ body.dark .map-style-options .style-choice.active{border-color:#a88aff}
 @media(max-width:360px){.brand{font-size:19px}.top-actions{gap:2px}.searchbox input{font-size:14px}.route-field .stop-dot{width:26px;height:26px}.route-field{gap:5px}.route-field:not(:last-child):before{left:12px}.swap-button{width:29px}.route-field button{width:32px}.panel-content{padding-left:12px;padding-right:12px}.tool-card{padding:11px}}
 @media(pointer:coarse){.mini-btn,.small-icon{min-width:40px;min-height:40px}.panel-actions .small-icon{min-width:36px;min-height:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-/* Self-contained base styling for Leaflet's map DOM; avoids the external
-   stylesheet dependency and keeps tile, overlay and marker panes aligned. */
-.leaflet-container{position:relative;overflow:hidden;outline:0;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
-.leaflet-container.leaflet-touch-drag{touch-action:none}
-.leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y}
-.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
-.leaflet-map-pane,.leaflet-pane,.leaflet-layer,.leaflet-tile-container,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-zoom-box,.leaflet-pane>svg,.leaflet-pane>canvas{position:absolute;inset:0 auto auto 0}
-.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer{user-select:none;-webkit-user-drag:none}
-.leaflet-tile{visibility:hidden;max-width:none!important;max-height:none!important;width:256px;height:256px;border:0}
-.leaflet-tile-loaded{visibility:inherit}
-.leaflet-container .leaflet-tile-pane img,.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img{max-width:none!important;max-height:none!important}
-.leaflet-container .leaflet-tile-pane img{mix-blend-mode:normal}
-.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
-.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}
-.leaflet-pane,.leaflet-layer,.leaflet-tile-container,.leaflet-tile,.leaflet-marker-shadow{pointer-events:none}
-.leaflet-interactive,.leaflet-marker-icon,.leaflet-popup,.leaflet-tooltip{pointer-events:auto}
-.leaflet-grab{cursor:grab}.leaflet-dragging,.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-marker-draggable{cursor:grabbing}.leaflet-marker-draggable{cursor:move}.leaflet-interactive{cursor:pointer}
-.leaflet-zoom-animated{transform-origin:0 0}.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
-.leaflet-fade-anim .leaflet-popup{opacity:0;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}
-.leaflet-control-container{position:absolute;inset:0;pointer-events:none;z-index:800}
-.leaflet-top,.leaflet-bottom{position:absolute;z-index:800;pointer-events:none}.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}
-.leaflet-control{position:relative;z-index:800;pointer-events:auto;clear:both}.leaflet-left .leaflet-control{float:left}.leaflet-right .leaflet-control{float:right}
+/* Leaflet's required styles are loaded unmodified from vendor/leaflet.
+   Keep only our presentation overrides here. */
 .leaflet-control-attribution{background:#ffffffd9;padding:2px 5px;line-height:1.4;color:#343344}
-.leaflet-control-scale{margin:0 0 4px 7px}.leaflet-control-scale-line{border:2px solid #5e6070;border-top:0;background:#ffffffb8;color:#343344;line-height:1.15;padding:2px 5px 1px;font-size:11px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
-.leaflet-popup{position:absolute;text-align:center;margin-bottom:18px;pointer-events:auto}
-.leaflet-popup-content-wrapper{background:white;color:#25253d;box-shadow:0 5px 20px #0003;text-align:left;border-radius:12px;padding:1px}
-.leaflet-popup-content{margin:14px 20px;line-height:1.4;min-width:100px}
-.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-left:-20px;overflow:hidden;pointer-events:none}
-.leaflet-popup-tip{width:17px;height:17px;margin:-10px auto 0;transform:rotate(45deg);background:white;box-shadow:0 3px 10px #0002}
-.leaflet-container a.leaflet-popup-close-button{position:absolute;top:3px;right:5px;padding:4px;width:24px;height:24px;text-align:center;text-decoration:none;font:18px/16px sans-serif;color:#777;z-index:2}
-.leaflet-tooltip{position:absolute;white-space:nowrap;background:white;border:1px solid #dedde9;border-radius:6px;padding:5px 8px;color:#22243c;font-size:12px;box-shadow:0 3px 9px #0002;pointer-events:none}
-.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}
+.leaflet-control-scale{margin:0 0 4px 7px}
+.leaflet-control-scale-line{border:2px solid #5e6070;border-top:0;background:#ffffffb8;color:#343344;line-height:1.15;padding:2px 5px 1px;font-size:11px;white-space:nowrap;box-sizing:border-box}
+.leaflet-popup-content-wrapper{border-radius:12px}
 .leaflet-marker-icon:focus-visible{outline:2px solid #8a65ef;outline-offset:2px}
 @media(min-width:701px){.leaflet-bottom.leaflet-left{left:calc(var(--panel-w) + 25px)}.collapsed .leaflet-bottom.leaflet-left{left:0}}
 @media(max-width:700px){.leaflet-bottom{bottom:var(--sheet-h)}main.collapsed .leaflet-bottom{bottom:0}.leaflet-control-attribution{font-size:9px;max-width:100vw}.leaflet-control-scale{margin-bottom:4px}}

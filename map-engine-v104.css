@@ -1,0 +1,12 @@
+/* Map surface owns its gestures; text, panels and browser accessibility zoom do not. */
+#map.leaflet-container{touch-action:none;overscroll-behavior:contain;isolation:isolate;-webkit-user-select:none;user-select:none;background:#dce8e5}
+.map-dark #map,.map-night #map{background:#26303f}
+.map-satellite #map{background:#344a43}
+.map-muted #map{background:#e4e7e8}
+#map .leaflet-control-attribution{user-select:text;-webkit-user-select:text}
+#map .leaflet-tile-pane img{mix-blend-mode:normal}
+#map .leaflet-popup-content{font-family:"DM Sans",system-ui,sans-serif}
+.tile-notice{position:absolute;z-index:845;top:92px;left:calc(var(--panel-w) + 22px);right:auto;max-width:min(360px,calc(100% - var(--panel-w) - 38px));display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);font-size:12px;line-height:1.4}
+.tile-notice button{border:0;border-radius:9px;background:var(--shade);color:var(--accent);font-weight:700;font-size:12px;min-height:38px;padding:6px 11px;white-space:nowrap}
+main.collapsed .tile-notice{left:12px;max-width:calc(100% - 24px)}
+@media(max-width:760px){.tile-notice{top:116px;left:12px;max-width:calc(100% - 72px)}main.editing-search .tile-notice,main.editing-route .tile-notice,main.editing-panel .tile-notice{display:none}}

@@ -1,6 +1,6 @@
 /* Offline app shell only — never prefetch or persist third-party map tiles or GPS requests. */
-const VERSION='pixelmaps-shell-v103';
-const FILES=['./','./index.html','./map-ui-v5.css','./map-ui-v6.css','./map-ui-v7.css','./map-ui-v8.css?v=81','./navigation-voice.js?v=101','./guide-city.js?v=81','./pixel-plus.js?v=101','./app.js?v=103','./transit-routing.js?v=103','./route-ui-v10.css?v=101','./map-motion-v9.css?v=92','./map-motion.js?v=92','./icon.svg','./manifest.webmanifest'];
+const VERSION='pixelmaps-shell-v104';
+const FILES=['./','./index.html','./map-ui-v5.css?v=104','./map-ui-v6.css','./map-ui-v7.css','./map-ui-v8.css?v=81','./navigation-voice.js?v=101','./guide-city.js?v=81','./pixel-plus.js?v=101','./app.js?v=104','./transit-routing.js?v=103','./route-ui-v10.css?v=101','./map-motion-v9.css?v=92','./map-motion.js?v=92','./map-engine-v104.css','./map-engine-v104.js','./vendor/leaflet/leaflet.js','./vendor/leaflet/leaflet.css','./vendor/leaflet/images/layers.png','./vendor/leaflet/images/layers-2x.png','./vendor/leaflet/images/marker-icon.png','./vendor/leaflet/images/marker-icon-2x.png','./vendor/leaflet/images/marker-shadow.png','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pixelmaps-shell-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
