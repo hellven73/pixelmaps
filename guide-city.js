@@ -21,7 +21,7 @@ function cityContent(p){
  return '<div class="city-hero"><span class="city-symbol">'+icon('landmark')+'</span><div><span class="city-kicker">'+esc(p.kind||'City')+'</span><p>'+esc(p.detail||'Explore this area on the map')+'</p></div></div><div class="place-actions city-actions"><button class="primary" data-action="place-directions">'+icon('directions')+' Directions</button><button class="secondary" data-action="save-place" aria-pressed="'+(findSaved(p)>=0)+'">'+icon(findSaved(p)>=0?'check':'bookmark')+(findSaved(p)>=0?' Saved':' Save')+'</button><button class="secondary" data-action="share-place">'+icon('share')+' Share</button></div>'+
  '<div class="city-discovery"><div class="city-section-head"><h2>Explore '+esc(p.name)+'</h2><span>Places to discover</span></div><div class="city-categories" aria-label="Explore categories">'+discoveryGroups.map(g=>'<button data-city-group="'+g.key+'" class="'+(g.key===group.key?'active':'')+'" aria-pressed="'+(g.key===group.key)+'">'+icon(g.icon)+'<span>'+g.label+'</span></button>').join('')+'</div>'+
  '<div class="city-results" id="cityResults" aria-live="polite">'+(!same||context.loading?'<div class="city-loading"><span class="city-spinner"></span> Finding nearby '+esc(group.label.toLowerCase())+'…</div>':context.error?'<div class="city-empty"><strong>Nearby places unavailable</strong><p>The map provider did not respond. Try again.</p>'+btn('Retry','city-retry','secondary')+'</div>':results.length?'<div class="city-results-head"><strong>'+esc(group.label)+' nearby</strong><small>'+results.length+' mapped places</small></div><div class="city-place-list">'+results.map((r,i)=>'<button class="city-place-row" data-city-place="'+i+'"><span class="city-place-icon">'+icon(group.icon)+'</span><span class="city-place-copy"><strong>'+esc(r.name)+'</strong><small>'+esc(r.detail||r.kind||group.label)+'</small><span>'+esc(fmtKm(hav(p,r)))+' from centre</span></span><span class="city-place-arrow">'+icon('right')+'</span></button>').join('')+'</div>':'<div class="city-empty"><strong>No mapped places found</strong><p>Try another category. Map coverage varies by city.</p></div>')+'</div></div>'+
- note('Nearby places come from OpenStreetMap search data, ordered by distance from the selected city centre, not by popularity or ratings. Check opening times before visiting.');
+ btn('Explore more categories','plus-city-discover','secondary')+note('Nearby places come from OpenStreetMap search data, ordered by distance from the selected city centre, not by popularity or ratings. Check opening times before visiting.');
 }
 function startCityDiscovery(p,group='sights',force=false){
  const key=cityKey(p);
@@ -70,15 +70,8 @@ function guideHasSteps(r){return !!r&&(r.legs||[]).some(l=>l.steps?.length)}
 function guideHasLocations(r){return guideHasSteps(r)&&(r.legs||[]).flatMap(l=>l.steps||[]).every(s=>valid(s.point))}
 function guideSpeechAvailable(){return typeof window.speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'}
 function navSpeak(text,force=false){
- const g=guideSession;if(!g||(!g.voice&&!force)||!guideSpeechAvailable()||!text)return false;
- try{
-  const synth=window.speechSynthesis; synth.cancel();
-  const u=new SpeechSynthesisUtterance(String(text));u.lang='en-AU';u.rate=1.02;
-  const voices=synth.getVoices();const local=voices.find(v=>v.localService&&v.lang.toLowerCase()==='en-au')||voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith('en'));
-  if(local)u.voice=local;
-  u.onerror=()=>{if(guideSession===g){g.voiceError=true;updateGuideStatus('Voice unavailable on this device. Follow the on-screen steps.')}};
-  synth.speak(u);return true
- }catch{g.voiceError=true;return false}
+ const g=guideSession;if(!g||(!g.voice&&!force)||!text)return false;
+ return playNavigationVoice(String(text),message=>{if(guideSession!==g)return;if(message!=='Ready'&&message!=='Speaking…'){g.voiceError=true;const e=$('guideVoiceStatus');if(e)e.textContent=message}else{g.voiceError=false;const e=$('guideVoiceStatus');if(e)e.textContent=''}});
 }
 function flattenGuide(r){
  let measured=0,steps=[];
@@ -107,8 +100,8 @@ function guideProjection(p,path,min,max){
  }
  return best
 }
-function navSentence(s){let text=stepText(s);return text+(s.type!=='arrive'&&s.distance>=5?'. Continue for '+spokenDistance(s.distance):'')+'.'}
-function spokenDistance(m){return m<1000?Math.max(5,Math.round(m/10)*10)+' metres':(Math.round(m/100)/10)+' kilometres'}
+function navSentence(s){let text=naturalInstruction(s);return text+(s.type!=='arrive'&&s.distance>=5?'. Continue for '+spokenDistance(s.distance):'')+'.'}
+function spokenDistance(m){return m<995?Math.max(5,Math.round(m/10)*10)+' metres':(Math.round(m/100)/10===1?'one kilometre':(Math.round(m/100)/10)+' kilometres')}
 function guidePoint(g,index){
  let s=g.steps[index];if(s&&valid(s.point))return s.point;
  if(!g.path.ps.length)return null;
@@ -125,7 +118,7 @@ function guideContent(){
  '<div class="guide-maneuver '+(g.offRoute?'guide-warning':'')+'"><span class="guide-arrow" aria-hidden="true">'+esc(finished?'✓':maneuverGlyph(s||{}))+'</span><div class="guide-maneuver-text"><span id="guideDistance">'+esc(distance)+'</span><strong id="guideInstruction">'+esc(title)+'</strong></div></div>'+
  (g.offRoute?'<div class="guide-alert" role="alert">You may be off the planned route. Stop somewhere safe, check the map and recalculate directions if needed.</div>':'')+
  '<div class="guide-trip"><div><small>Remaining</small><strong id="guideRemaining">'+esc(fmtKm(Math.max(0,g.total-(preview?(s?.start||0):g.progress||0))))+'</strong></div><div><small>Est. time remaining</small><strong id="guideTime">'+esc(fmtTime(g.route.duration*Math.max(0,1-(preview?(s?.start||0):g.progress||0)/Math.max(1,g.total))))+'</strong></div></div>'+
- '<div class="guide-actions"><button class="secondary" data-action="guide-voice" aria-pressed="'+g.voice+'" '+(!guideSpeechAvailable()?'disabled':'')+'>'+icon(g.voice?'volume':'mute')+' '+(g.voice?'Voice on':'Voice off')+'</button>'+btn(icon('replay')+' Repeat','guide-repeat','secondary',!guideSpeechAvailable()||finished)+'</div>'+
+ '<div class="guide-actions"><button class="secondary" data-action="guide-voice" aria-pressed="'+g.voice+'" '+(!guideSpeechAvailable()?'disabled':'')+'>'+icon(g.voice?'volume':'mute')+' '+(g.voice?'Voice on':'Voice off')+'</button>'+btn(icon('replay')+' Repeat','guide-repeat','secondary',!guideSpeechAvailable()||finished)+'</div><button class="secondary guide-voice-settings" data-action="guide-settings">'+icon('sliders')+' Navigation voice</button><div id="guideVoiceStatus" role="status" class="voice-status">'+(g.voiceError?'Voice unavailable — try another voice in settings.':'')+'</div>'+
  (preview?'<div class="guide-actions">'+btn('← Previous','guide-prev','secondary',g.index<=0)+btn(g.index>=g.steps.length-1?'Finish preview':'Next step →','guide-next','primary')+'</div>':
  '<div class="guide-actions">'+btn(icon('locate')+' '+(g.follow?'Following':'Follow map'),'guide-follow','secondary',finished)+btn(g.paused?'Resume GPS':'Pause GPS','guide-pause','secondary',finished)+'</div>')+
  
@@ -161,10 +154,10 @@ function startGuideWatch(){
  g.paused=false;g.gpsState='Waiting for GPS';guideUpdate();
  g.watch=navigator.geolocation.watchPosition(pos=>{if(guideSession!==g||g.paused||g.finished)return;guideFix(pos)},err=>{if(guideSession!==g)return;if(err.code===1){pauseGuideWatch();g.gpsState='Location permission denied';guideUpdate();toast('Location permission denied. You can still preview the route.')}else{updateGuideStatus('Location signal unavailable. Check your surroundings.')}},{enableHighAccuracy:true,maximumAge:4000,timeout:15000});
 }
-function pauseGuideWatch(){let g=guideSession;if(!g)return;if(g.watch!==null){navigator.geolocation?.clearWatch(g.watch);g.watch=null}g.paused=true;if(guideSpeechAvailable())window.speechSynthesis.cancel()}
+function pauseGuideWatch(){let g=guideSession;if(!g)return;if(g.watch!==null){navigator.geolocation?.clearWatch(g.watch);g.watch=null}g.paused=true;cancelNavigationVoice()}
 function guideFix(pos){
  const g=guideSession,p={lat:pos.coords.latitude,lng:pos.coords.longitude},accuracy=Number(pos.coords.accuracy)||999;
- if(!g||!valid(p))return;
+ if(!g||g.finished||!valid(p))return;
  g.pos=p;
  if(map&&guideLayer){guideLayer.clearLayers();L.circle(p,{radius:accuracy,color:'#347bd1',weight:2,fillOpacity:.1}).addTo(guideLayer);L.circleMarker(p,{radius:9,color:'white',weight:3,fillColor:'#2869d8',fillOpacity:1}).addTo(guideLayer);if(g.follow)focusPlace(p,Math.max(16,map.getZoom()))}
  if(accuracy>55){updateGuideStatus('Weak GPS accuracy — waiting for a better fix');return}
@@ -185,15 +178,15 @@ function guideFix(pos){
  let next=g.steps.findIndex((s,i)=>i>0&&s.start>g.progress+Math.max(7,accuracy*.3));
  if(next<0)next=g.steps.length-1;
  const old=g.index;g.index=next;const s=g.steps[next],remaining=Math.max(0,s.start-g.progress);g.gpsState='On route';
- if(old!==next&&!g.announced.has('step-'+next)){g.announced.add('step-'+next);navSpeak((remaining<30?'':('In '+spokenDistance(remaining)+', '))+stepText(s)+'.')}
- else if(remaining<=Math.max(18,Math.min(60,(Number(pos.coords.speed)||1)*8))&&!g.announced.has('near-'+next)){g.announced.add('near-'+next);navSpeak(stepText(s)+'.')}
+ if(old!==next&&!g.announced.has('step-'+next)){g.announced.add('step-'+next);navSpeak((remaining<30?'':('In '+spokenDistance(remaining)+', '))+naturalInstruction(s)+'.')}
+ else if(remaining<=Math.max(18,Math.min(60,(Number(pos.coords.speed)||1)*8))&&!g.announced.has('near-'+next)){g.announced.add('near-'+next);navSpeak(naturalInstruction(s)+'.')}
  if(old!==next)guideUpdate();
  else{const d=$('guideDistance'),r=$('guideRemaining'),t=$('guideTime');if(d)d.textContent=fmtKm(remaining);if(r)r.textContent=fmtKm(g.total-g.progress);if(t)t.textContent=fmtTime(g.route.duration*(1-g.progress/Math.max(1,g.total)));updateGuideStatus(g.gpsState)}
 }
 function stopGuide(){
  const g=guideSession;if(!g)return;
  if(g.watch!==null)navigator.geolocation?.clearWatch(g.watch);
- if(guideSpeechAvailable())window.speechSynthesis.cancel();
+ cancelNavigationVoice();
  if(map&&guideLayer){guideLayer.clearLayers();map.removeLayer(guideLayer)}
  guideLayer=null;guideSession=null;
 }
@@ -202,7 +195,8 @@ function guideAction(a){
  if(a==='guide-open'){openGuideDialog();return true}
  if(!g||!a.startsWith('guide-'))return false;
  switch(a){
- case 'guide-voice':g.voice=!g.voice;store.guideVoice=g.voice;if(!g.voice&&guideSpeechAvailable())window.speechSynthesis.cancel();else navSpeak(navSentence(g.steps[g.index]));guideUpdate();break;
+ case 'guide-voice':g.voice=!g.voice;store.guideVoice=g.voice;if(!g.voice)cancelNavigationVoice();else navSpeak(navSentence(g.steps[g.index]));guideUpdate();break;
+ case 'guide-settings':openVoiceSettings();break;
  case 'guide-repeat':navSpeak(navSentence(g.steps[g.index]),true);break;
  case 'guide-prev':guideSelectStep(g.index-1);break;
  case 'guide-next':if(g.index>=g.steps.length-1){stopGuide();activate('studio');toast('Route preview complete')}else guideSelectStep(g.index+1);break;
