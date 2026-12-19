@@ -51,3 +51,7 @@ Leaflet 1.9.4 (CDN), OpenStreetMap standard tiles, Photon search, FOSSGIS OSRM r
 - Satellite imagery, public transport, true offline mapping, live traffic, cloud account synchronization, exact network isochrones and direct preference-aware graph routing are not implemented. 
 - Location recordings remain in local browser storage, but a route or search request sends relevant coordinates to the public data provider. A shared link contains waypoint coordinates; do not share sensitive locations.
 - The app cannot authenticate with PixelID until an integration and consent flow are separately configured.
+
+## V9 responsive interaction update
+
+PixelMaps measures the visual viewport (including a shrinking embedded viewport), prioritises the active search or route form during text entry, and hides duplicate map controls while editing. On phones, drag the bottom sheet by its handle or title; it follows the pointer and snaps to peek, half, expanded or map-only states. Swipe the bottom navigation to change tabs, or swipe categories horizontally. On desktop, drag the sidebar's right-hand edge to resize it, double-click to reset, or use arrow keys when focused. Drag the category row with a mouse or use a trackpad. Reduced-motion settings remain respected. Native Leaflet pan and zoom gestures are kept separate from UI gestures.

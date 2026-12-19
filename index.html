@@ -11,10 +11,12 @@
 <link rel="stylesheet" href="map-ui-v5.css"><link rel="stylesheet" href="map-ui-v6.css"><link rel="stylesheet" href="map-ui-v7.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <link rel="stylesheet" href="map-ui-v8.css?v=81">
+<link rel="stylesheet" href="map-motion-v9.css?v=9">
 <script defer src="navigation-voice.js?v=81"></script>
 <script defer src="guide-city.js?v=81"></script>
 <script defer src="pixel-plus.js?v=81"></script>
-<script defer src="app.js?v=81"></script>
+<script defer src="app.js?v=9"></script>
+<script defer src="map-motion.js?v=9"></script>
 </head>
 <body>
 <a class="skip-link" href="#placeSearch">Skip to search</a><a class="skip-link second" href="#panelTitle">Skip to map details</a>
@@ -40,6 +42,7 @@
           <input id="placeSearch" placeholder="Search for a place or address" aria-label="Search for places" aria-controls="searchResults" aria-describedby="searchHelp" autocomplete="off">
           <button id="clearSearch" class="search-clear" aria-label="Clear search" title="Clear search" hidden><span data-icon="close"></span></button>
           <button id="quickDirections" class="search-directions" title="Directions" aria-label="Directions"><span data-icon="directions"></span></button>
+          <button id="searchDone" class="search-done" type="button" aria-label="Finish searching">Done</button>
           <span id="searchHelp" class="sr-only">Enter a place, address or latitude and longitude. Press Enter for all results, or down arrow to choose a suggestion.</span><div id="searchResults" class="search-results" role="region" aria-label="Search suggestions" hidden></div>
         </div>
         <div class="category-strip" id="categoryStrip" aria-label="Search by category">
@@ -71,15 +74,17 @@
       <button id="mobilePanel" class="mobile-panel" aria-label="Show panel" aria-controls="panel"><span data-icon="chevron-up"></span><span id="showPanelLabel">Show panel</span></button>
     </section>
     <aside id="panel" class="panel" aria-label="Active map panel">
-      <button id="sheetHandle" class="sheet-handle" type="button" aria-label="Resize map panel"><i></i></button>
+      <span id="sheetInstructions" class="sr-only">Drag the handle up or down, or press Up and Down on your keyboard, to resize the panel.</span>
+      <button id="sheetHandle" class="sheet-handle" type="button" aria-label="Resize map panel" aria-describedby="sheetInstructions"><i></i></button>
       <div class="panel-head">
-        <div class="panel-heading"><div class="panel-title-row"><button id="panelBack" class="small-icon" aria-label="Back to Explore" title="Back" hidden><span data-icon="back"></span></button><h1 id="panelTitle" tabindex="-1">Explore</h1></div><div class="panel-actions"><button id="panelExpand" class="small-icon sheet-expand" title="Expand panel" aria-label="Expand panel"><span data-icon="expand"></span></button><button id="panelCollapse" class="small-icon" title="Minimise panel" aria-label="Minimise panel" aria-controls="panelContent" aria-expanded="true"><span data-icon="chevron-down"></span></button></div></div>
+        <div class="panel-heading"><div class="panel-title-row"><button id="panelBack" class="small-icon" aria-label="Back to Explore" title="Back" hidden><span data-icon="back"></span></button><h1 id="panelTitle" tabindex="-1">Explore</h1></div><button id="panelDone" class="panel-done" type="button">Done</button><div class="panel-actions"><button id="panelExpand" class="small-icon sheet-expand" title="Expand panel" aria-label="Expand panel"><span data-icon="expand"></span></button><button id="panelCollapse" class="small-icon" title="Minimise panel" aria-label="Minimise panel" aria-controls="panelContent" aria-expanded="true"><span data-icon="chevron-down"></span></button></div></div>
         <p id="panelDesc"></p>
         <span id="panelKicker" hidden></span>
       </div>
       <div id="panelContent" class="panel-content"></div>
       <footer class="panel-foot"><span class="status-dot"></span><span id="statusText" role="status" aria-live="polite">Ready to explore</span></footer>
     </aside>
+    <div id="desktopResize" role="separator" aria-label="Resize map sidebar" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="520" aria-valuenow="370" tabindex="0" title="Drag to resize the sidebar; double-click to reset"></div>
   </main>
 </div>
 <div id="searchAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
