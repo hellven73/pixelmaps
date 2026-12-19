@@ -1,5 +1,9 @@
 # PixelMaps
 
+## v7: spoken guidance and city discovery
+
+After calculating a route, select Start navigation to preview every maneuver with browser speech synthesis, or start foreground GPS guidance after location permission. Live guidance matches fixes to the selected route locally; inaccurate fixes are ignored and likely off-route positions warn the user. It is not a certified navigation device, does not provide automatic rerouting or background guarantees, and voices depend on available browser/OS speech services. Recalculate previously saved routes to load maneuver coordinates required for GPS guidance. Search for a city or town to open the discovery panel with categorized nearby mapped attractions, parks, museums, lookouts, food, shopping and stations. Discovery uses Photon reverse geocoding filtered by map data categories and distance, not verified popularity ratings.
+
 ## v6: easier navigation and accessibility
 
 A map-first desktop rail and docked details panel, expanded phone touch targets, keyboard search suggestion navigation, focus indicators, skip links, accessible live status updates, and local accessibility preferences (contrast, text size, motion). New functions: satellite imagery (Esri World Imagery, provider-dependent), area and nearby category searches using Photon, direct coordinate search, reverse lookup, explicitly shareable pins, straight-line measurement, and automatic route recalculation with travel mode or stop changes. Maps and results may be incomplete and external services may be rate limited; no live traffic, Street View, reviews, or scheduled public transit data is supplied.
