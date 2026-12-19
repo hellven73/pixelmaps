@@ -55,3 +55,7 @@ Leaflet 1.9.4 (CDN), OpenStreetMap standard tiles, Photon search, FOSSGIS OSRM r
 ## V9 responsive interaction update
 
 PixelMaps measures the visual viewport (including a shrinking embedded viewport), prioritises the active search or route form during text entry, and hides duplicate map controls while editing. On phones, drag the bottom sheet by its handle or title; it follows the pointer and snaps to peek, half, expanded or map-only states. Swipe the bottom navigation to change tabs, or swipe categories horizontally. On desktop, drag the sidebar's right-hand edge to resize it, double-click to reset, or use arrow keys when focused. Drag the category row with a mouse or use a trackpad. Reduced-motion settings remain respected. Native Leaflet pan and zoom gestures are kept separate from UI gestures.
+
+## V10 route clarity and transport
+
+Driving has an Avoid tolls switch that submits an actual OSRM `exclude=toll` request; it never silently substitutes a regular toll route. Toll tagging may be incomplete, so verify signs and charges. The selected route uses a high-contrast white casing and purple stroke, and alternative routes can be selected directly on the map. Public transport mode hands off exactly two selected stops to Google Maps transit directions, with a link to the official NSW planner. In-map Transitous timetable routing is staged but disabled pending licensing and service-policy compliance. No schedules or real-time service information are fabricated.

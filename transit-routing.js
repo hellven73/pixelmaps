@@ -1,0 +1,93 @@
+/* Scheduled transit / route preferences. All journeys come from real routing providers. */
+'use strict';
+const TRANSIT_PROVIDER_ENABLED=false; // Enable once the project's licence and non-commercial use satisfy Transitous' policy.
+let transitError='';
+const transitModes={WALK:'Walk',FOOT:'Walk',BUS:'Bus',COACH:'Coach',TRAM:'Light rail',RAIL:'Train',HIGHSPEED_RAIL:'Train',LONG_DISTANCE:'Train',REGIONAL:'Train',REGIONAL_FAST:'Train',SUBURBAN:'Train',METRO:'Metro',SUBWAY:'Metro',FERRY:'Ferry',SHIP:'Ferry',CABLE_CAR:'Cable car',FUNICULAR:'Funicular',AIRPLANE:'Flight',TRANSFER:'Walk'};
+const transitIsWalk=mode=>['WALK','FOOT','TRANSFER'].includes(mode);
+function transitLegColor(mode){return transitIsWalk(mode)?'#4f5e78':mode==='BUS'||mode==='COACH'?'#176bb5':mode==='FERRY'||mode==='SHIP'?'#087c92':mode==='TRAM'?'#b54615':mode==='SUBWAY'||mode==='METRO'?'#087a68':'#632ed9'}
+function transitLabel(mode){return transitModes[mode]||String(mode||'Transit').replaceAll('_',' ').toLowerCase().replace(/^./,v=>v.toUpperCase())}
+function transitModeIcon(mode){return transitIsWalk(mode)?'walk':mode==='FERRY'||mode==='SHIP'?'water':'train'}
+function transitClock(value){const d=new Date(value);return Number.isFinite(+d)?d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'—'}
+function transitDate(value){const d=new Date(value);return Number.isFinite(+d)?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):''}
+function localDateTime(date=new Date()){return new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+function roadPreferences(){if(w.profile!=='car')return '';return '<label class="toll-option"><span class="toll-icon">'+icon('car')+'</span><span><strong>Avoid tolls</strong><small>Exclude roads mapped as toll roads</small></span><input type="checkbox" id="avoidTolls" '+(w.avoidTolls?'checked':'')+'></label>'}
+function routePreferenceChange(el){
+ if(el.id==='avoidTolls'){w.avoidTolls=el.checked;invalidateRoute();drawRoute();render();status(w.avoidTolls?'Avoid tolls enabled':'Toll roads allowed');scheduleRoute();return true}
+ if(el.id==='transitWhen'){w.transitWhen=el.value;w.transitDate=w.transitDate||localDateTime();invalidateRoute();drawRoute();render();return true}
+ if(el.id==='transitDate'){w.transitDate=el.value;invalidateRoute();drawRoute();render();return true}
+ return false
+}
+function externalTransitURL(points){
+ if(points.length!==2||points.some(p=>!valid(p)))return '';
+ const params=new URLSearchParams({api:'1',origin:points[0].lat+','+points[0].lng,destination:points[1].lat+','+points[1].lng,travelmode:'transit'});
+ return 'https://www.google.com/maps/dir/?'+params.toString()
+}
+function transitFallback(){const url=externalTransitURL(w.points);return '<div class="transit-fallback">'+(url?'<a class="secondary transit-external" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+icon('directions')+' Open in Google Maps</a>':'<p class="plus-message">Choose exactly two stops to open transit directions.</p>')+'<a class="plus-link" href="https://transportnsw.info/trip" target="_blank" rel="noopener noreferrer">NSW official trip planner ↗</a><p class="plus-message">External planners receive the selected points only when you open the link. Confirm services and fares with the transport operator.</p></div>'}
+function transitContent(r){
+ let html=modeSelector()+routeFields();
+ if(w.points.length>2)html+=note('Public transport supports two points per journey. Remove intermediate stops to plan this trip.');
+ if(TRANSIT_PROVIDER_ENABLED){
+  html+='<div class="transit-time"><label class="field">When<select id="transitWhen"><option value="now" '+(!w.transitWhen||w.transitWhen==='now'?'selected':'')+'>Leave now</option><option value="depart" '+(w.transitWhen==='depart'?'selected':'')+'>Depart at</option><option value="arrive" '+(w.transitWhen==='arrive'?'selected':'')+'>Arrive by</option></select></label>'+(w.transitWhen&&w.transitWhen!=='now'?'<label class="field">Date and time<input id="transitDate" type="datetime-local" value="'+esc(w.transitDate||localDateTime())+'"></label>':'')+'</div>';
+  html+=btn(routeBusy?'Finding public transport…':'Find public transport','route','primary',routeBusy||w.points.length!==2);
+  if(transitError)html+='<p class="transit-notice" role="status">'+esc(transitError)+'</p>';
+  if(r?.transit)html+=transitResults(r);
+  html+='<p class="plus-message">Times use your device’s time zone. Results depend on available timetable and real-time feeds. <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous · data sources</a> · <a href="https://github.com/hellven73/pixelmaps/issues" target="_blank" rel="noopener">Contact</a></p>';
+ }else html+='<p class="transit-notice">Use the external journey planner to see actual timetables and connections. In-map timetable routing is not connected yet.</p>';
+ return html+transitFallback();
+}
+function transitResults(r){
+ const routes=w.routes.filter(v=>v.transit);
+ const rows=routes.map((v,i)=>'<button class="transit-option '+(v===r?'selected':'')+'" data-route="'+w.routes.indexOf(v)+'" aria-pressed="'+(v===r)+'"><span class="transit-option-head"><strong>'+esc(fmtTime(v.duration))+'</strong><span>'+esc(transitClock(v.startTime))+' – '+esc(transitClock(v.endTime))+'</span></span><span class="transit-pills">'+v.transitLegs.filter(l=>!transitIsWalk(l.mode)).map(l=>'<span class="transit-pill" style="--line-color:'+transitLegColor(l.mode)+'">'+icon(transitModeIcon(l.mode))+esc(l.route||transitLabel(l.mode))+'</span>').join('')+'</span><small>'+esc(v.transfers===0?'Direct service':v.transfers===1?'1 transfer':v.transfers+' transfers')+(v.walkDistance>0?' · '+esc(fmtKm(v.walkDistance))+' walk':'')+'</small></button>').join('');
+ const legs=r.transitLegs.map((l,i)=>'<div class="transit-leg" style="--line-color:'+transitLegColor(l.mode)+'"><span class="transit-leg-icon">'+icon(transitModeIcon(l.mode))+'</span><div class="transit-leg-body"><div class="transit-leg-heading"><strong>'+esc(transitLabel(l.mode)+(l.route?' '+l.route:''))+'</strong><span>'+esc(fmtTime(l.duration))+'</span></div><div class="transit-stop"><span>'+esc(transitClock(l.startTime))+'</span><strong>'+esc(l.from)+'</strong></div>'+(l.headsign&&!transitIsWalk(l.mode)?'<small>Towards '+esc(l.headsign)+'</small>':'')+(l.platform?'<small>Platform '+esc(l.platform)+'</small>':'')+'<div class="transit-stop"><span>'+esc(transitClock(l.endTime))+'</span><strong>'+esc(l.to)+'</strong></div>'+(l.realTime?'<small>Real-time feed supplied</small>':'')+(l.coords.length<2?'<small>Route shape unavailable for this leg</small>':'')+'</div></div>').join('');
+ return '<div class="transit-result-header"><strong>Journey options</strong><small>'+esc(transitDate(r.startTime))+'</small></div><div class="transit-options">'+rows+'</div><div class="transit-result-header"><strong>Journey details</strong><small>'+esc(fmtTime(r.duration))+'</small></div>'+legs+(r.partialGeometry?note('Some leg geometry is unavailable. Only provider-supplied paths are drawn; gaps are not invented.'):'')+'<div class="btnrow">'+btn(icon('focus')+' Show on map','fit','secondary')+btn(icon('share')+' Share','share','ghost')+'</div>';
+}
+function profTransitBlocked(){if(w.profile!=='transit')return false;if(!TRANSIT_PROVIDER_ENABLED||w.points.length!==2){toast('Choose two stops; use the public transport planner link.');return true}return false}
+function decodeTransitPolyline(encoded,precision=6){
+ if(typeof encoded!=='string'||encoded.length>1000000)return [];
+ const factor=10**precision,out=[];let i=0,lat=0,lng=0;
+ const read=()=>{let b,result=0,shift=0;do{if(i>=encoded.length||shift>30)throw Error('Incomplete polyline');b=encoded.charCodeAt(i++)-63;if(b<0||b>63)throw Error('Invalid polyline');result|=(b&31)<<shift;shift+=5}while(b>=32);return result&1?~(result>>1):result>>1};
+ try{while(i<encoded.length){lat+=read();lng+=read();const p=[lat/factor,lng/factor];if(!valid({lat:p[0],lng:p[1]}))return [];out.push(p);if(out.length>20000)return []}}catch{return []}
+ return out
+}
+function transitGeometry(leg){
+ const g=leg.legGeometry;if(!g)return [];
+ if(typeof g.points==='string')return decodeTransitPolyline(g.points,Number.isInteger(g.precision)&&g.precision>=5&&g.precision<=7?g.precision:6);
+ if(g.type==='LineString'&&Array.isArray(g.coordinates))return g.coordinates.filter(p=>valid({lat:p[1],lng:p[0]})).map(([lng,lat])=>[lat,lng]);
+ return [];
+}
+function transitPointName(p,fallback){const name=String(p?.name||'');return !name||['START','END'].includes(name)?fallback:name}
+function normalizeTransit(it,points){
+ if(!it||!Array.isArray(it.legs)||!it.legs.length||!Number.isFinite(+new Date(it.startTime))||!Number.isFinite(+new Date(it.endTime)))return null;
+ const legs=it.legs.map((l,i)=>{
+  const startTime=l.startTime||l.from?.departure,endTime=l.endTime||l.to?.arrival;
+  const seconds=Number(l.duration),fallbackSeconds=(+new Date(endTime)-+new Date(startTime))/1000;
+  return {mode:String(l.mode||''),route:String(l.displayName||l.routeShortName||l.routeLongName||''),headsign:String(l.headsign||''),from:transitPointName(l.from,i===0?points[0].name:'Boarding stop'),to:transitPointName(l.to,i===it.legs.length-1?points[1].name:'Alighting stop'),platform:String(l.from?.track||l.from?.platformCode||''),startTime,endTime,duration:Number.isFinite(seconds)&&seconds>=0?seconds:Math.max(0,Number.isFinite(fallbackSeconds)?fallbackSeconds:0),distance:Number.isFinite(+l.distance)&&+l.distance>=0?+l.distance:0,coords:transitGeometry(l),realTime:l.realTime===true};
+ });
+ if(!legs.some(l=>!transitIsWalk(l.mode)&&l.mode))return null;
+ const duration=Number(it.duration),fallbackDuration=(+new Date(it.endTime)-+new Date(it.startTime))/1000;
+ if(fallbackDuration<0)return null;
+ const coords=legs.flatMap(l=>l.coords),distance=legs.reduce((sum,l)=>sum+l.distance,0);
+ return {transit:true,coords,transitLegs:legs,partialGeometry:legs.some(l=>l.coords.length<2),distance,duration:Number.isFinite(duration)&&duration>=0?duration:fallbackDuration,startTime:it.startTime,endTime:it.endTime,transfers:Number.isInteger(it.transfers)&&it.transfers>=0?it.transfers:Math.max(0,legs.filter(l=>!transitIsWalk(l.mode)).length-1),walkDistance:legs.filter(l=>transitIsWalk(l.mode)).reduce((sum,l)=>sum+l.distance,0),legs:[]};
+}
+let lastTransitRequest=0;
+const transitCache=new Map();
+async function requestTransit(points){
+ if(!TRANSIT_PROVIDER_ENABLED)throw Error('In-map timetable routing is not connected.');
+ if(points.length!==2)throw Error('Public transport requires exactly two stops.');
+ const query=new URLSearchParams({fromPlace:points[0].lat.toFixed(6)+','+points[0].lng.toFixed(6),toPlace:points[1].lat.toFixed(6)+','+points[1].lng.toFixed(6),detailedLegs:'true',timetableView:'true',numItineraries:'3',maxItineraries:'4'});
+ if(w.transitWhen&&w.transitWhen!=='now'){
+  const d=new Date(w.transitDate||localDateTime());if(!Number.isFinite(+d))throw Error('Choose a valid date and time.');
+  query.set('time',d.toISOString());query.set('arriveBy',String(w.transitWhen==='arrive'));
+ }
+ const key=query.toString(),cached=transitCache.get(key);
+ if(cached&&Date.now()-cached.at<60000)return structuredClone(cached.routes);
+ if(Date.now()-lastTransitRequest<2000)throw Error('Please wait a moment before searching again.');
+ lastTransitRequest=Date.now();
+ let data;
+ try{data=await getJSON('https://api.transitous.org/api/v6/plan?'+key,{referrerPolicy:'strict-origin-when-cross-origin'})}catch{throw Error('Transitous could not return a journey. Try again later or use the external planner.')}
+ if(!Array.isArray(data.itineraries))throw Error('Timetable results unavailable; try the external planner.');
+ const routes=data.itineraries.map(it=>normalizeTransit(it,points)).filter(Boolean).slice(0,4);
+ if(!routes.length)throw Error('No public transport connection was found for these stops and time.');
+ transitCache.set(key,{at:Date.now(),routes});if(transitCache.size>15)transitCache.delete(transitCache.keys().next().value);
+ return structuredClone(routes);
+}
