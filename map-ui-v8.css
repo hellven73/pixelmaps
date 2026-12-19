@@ -18,3 +18,7 @@
 @media(min-width:761px) and (max-width:1050px){:root{--panel-w:330px}.plus-origin{flex-wrap:wrap}.plus-origin button{width:100%}}
 @media(max-width:760px){.plus-hero{padding:10px 11px;margin-bottom:8px}.plus-icon{width:40px;height:40px}.plus-place-main{min-height:60px}.plus-place>.secondary,.plus-place>.text-action{min-height:44px}.plus-fields{gap:8px}.plus-origin{flex-wrap:wrap}.plus-origin button{width:auto}.plus-check{min-height:46px}.plus-hero p{font-size:12.5px}}
 .plus-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.plus-presets button{border:1px solid var(--border);background:var(--panel2);color:var(--fg);font-size:12px;font-weight:600;border-radius:10px;padding:10px;min-height:44px;text-align:left}.plus-presets button:hover{border-color:var(--accent);color:var(--accent)}
+/* Prioritise map results and make longer category labels readable. */
+.plus-hero{margin-bottom:0}.plus-origin{margin:0}.plus-fields:has(#plusCategory){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.plus-fields .field{margin:0}
+.plus-fields:has(#plusCategory) select{font-size:12px}.plus-presets{gap:6px}.plus-presets button{padding:8px 9px}
+@media(max-width:400px){.plus-fields:has(#plusCategory){grid-template-columns:minmax(0,1fr)}}

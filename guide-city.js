@@ -197,7 +197,7 @@ function guideAction(a){
  switch(a){
  case 'guide-voice':g.voice=!g.voice;store.guideVoice=g.voice;if(!g.voice)cancelNavigationVoice();else navSpeak(navSentence(g.steps[g.index]));guideUpdate();break;
  case 'guide-settings':openVoiceSettings();break;
- case 'guide-repeat':navSpeak(navSentence(g.steps[g.index]),true);break;
+ case 'guide-repeat':{const s=g.steps[g.index],remaining=Math.max(0,s.start-(g.progress||0));navSpeak(g.mode==='live'?(remaining>=30?'In '+spokenDistance(remaining)+', ':'')+naturalInstruction(s)+'.':navSentence(s),true);break}
  case 'guide-prev':guideSelectStep(g.index-1);break;
  case 'guide-next':if(g.index>=g.steps.length-1){stopGuide();activate('studio');toast('Route preview complete')}else guideSelectStep(g.index+1);break;
  case 'guide-follow':g.follow=!g.follow;if(g.follow&&g.pos)focusPlace(g.pos,Math.max(16,map?.getZoom()||16));guideUpdate();break;
